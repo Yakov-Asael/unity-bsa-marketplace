@@ -1,6 +1,6 @@
 {
   "name": "unity-bsa",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "description": "Unity Business Systems team's Salesforce BSA toolkit: 8 focused skills — Flow review, PRD/TDD & user stories, SLDS 2 mockups & email alerts, stakeholder comms, presentations, QA & debugging, and project management — each enforcing Unity standards.",
   "author": { "name": "Unity Business Systems" },
   "homepage": "https://github.com/Yakov-Asael/unity-bsa-marketplace",
