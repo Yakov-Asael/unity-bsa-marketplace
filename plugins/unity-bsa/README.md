@@ -20,7 +20,7 @@ The Unity Business Systems team's **Salesforce delivery toolkit**. It packages e
 | [`unity-flow-reviewer`](./skills/unity-flow-reviewer) | Reviews Flow XML/JSON → a Flow Health Check: Deployment Readiness Score /100, zero-tolerance gate, and a "how to get approved" remediation list. |
 | [`unity-tech-design`](./skills/unity-tech-design) | Writes focused PRDs/TDDs (Mode A) and user stories with acceptance criteria (Mode B), with a plan-before-write gate and self-review. |
 | [`unity-sfdc-mockups`](./skills/unity-sfdc-mockups) | Produces SLDS 2.0 UI mockups and Unity-branded HTML email alerts in the real theme (`#2196F3` blue, `#141514` ink). |
-| [`unity-comms`](./skills/unity-comms) | Drafts status updates and stakeholder replies in the team's voice — clear, organized, day-to-day vocabulary. |
+| [`unity-comms`](./skills/unity-comms) | Drafts status updates, stakeholder replies, and go-live announcement + how-to emails in the team's voice — clear, organized, day-to-day vocabulary. |
 | [`unity-presentations`](./skills/unity-presentations) | Builds decks on the team's real templates (with icons) and delivers a `.pptx` that imports into Google Slides. |
 | [`unity-qa-debug`](./skills/unity-qa-debug) | Analyzes Flow errors / debug logs → root-cause analysis (Mode A), and plans QA test scenarios in the tracker format (Mode B). |
 | [`unity-project-management`](./skills/unity-project-management) | Plans and steers delivery across the phases (Requirements → … → Go Live), clarifying unclear items first. |
