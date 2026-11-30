@@ -27,6 +27,7 @@ Follow `references/build-and-deliver.md`:
 1. **Plan** — confirm template type, topic, section content, audience; show the outline; get approval.
 2. **Export** the chosen template (Google Drive) to PowerPoint as the design base — preserves Unity's masters/theme/fonts/colors.
 3. **Build** the deck with the **pptx** skill onto that template, applying Unity rules.
+3b. **Animate (default for decks that will be presented)** — a post-build layer that adds a soft fade between slides and a fade-in build in reading order, one unit at a time. It only adds to the built `.pptx`; it never changes the template, palette, density or content. Follow `references/animated-build.md` and run `scripts/animate.py`. Skip it if the user wants a static deck. Always tell the user the animations survive only through the `.pptx` import and to check Present mode once.
 4. **Deliver** — hand over the finished `.pptx` (do NOT try to push it into Drive via `create_file` — the binary base64 is too large to be reliable). Tell the user to drag it into Google Drive and open it, or File → Open → Upload in Slides; it becomes a fully editable native Google Slides deck they place where they want.
 
 End with the **Next Step** (e.g., "Want me to tweak any section or adjust the speaker notes?").
