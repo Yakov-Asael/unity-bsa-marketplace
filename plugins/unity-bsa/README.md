@@ -38,7 +38,7 @@ Two skills sit close together, so each stays in its lane:
 
 ## Versioning
 
-Current: **v1.4.3** (see `.claude-plugin/plugin.json`).
+Current: **v1.5.0** (see `.claude-plugin/plugin.json`).
 
 ## Author
 
