@@ -38,6 +38,8 @@
     "WorkflowRule"
   ],
   "recommend_only_types": [
+    "EmailTemplate",
+    "WorkflowAlert",
     "PermissionSet",
     "PermissionSetGroup",
     "MutingPermissionSet",

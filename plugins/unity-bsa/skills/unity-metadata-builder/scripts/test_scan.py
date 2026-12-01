@@ -145,6 +145,16 @@ class ForbiddenTypeTest(unittest.TestCase):
                 "xmlRep": "<PermissionSet><label>Credit Check Edit</label></PermissionSet>"}
         self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
 
+    def test_email_template_is_recommend_only(self):
+        body = {"type": "EmailTemplate", "fullName": "Publisher_Support/SMB_AI_Answer",
+                "xmlRep": "<EmailTemplate><name>SMB AI Answer</name></EmailTemplate>"}
+        self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
+
+    def test_email_alert_is_recommend_only_not_workflow_rule(self):
+        body = {"type": "WorkflowAlert", "fullName": "Case.SMB_AI_Answer_Email_To_Contact",
+                "xmlRep": "<WorkflowAlert><template>Publisher_Support/SMB_AI_Answer</template></WorkflowAlert>"}
+        self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
+
     def test_field_permissions_row_is_recommend_only(self):
         body = {"ParentId": "x", "Field": "Account.Credit_Check_Status__c", "PermissionsRead": True}
         url = "/services/data/v67.0/sobjects/FieldPermissions"

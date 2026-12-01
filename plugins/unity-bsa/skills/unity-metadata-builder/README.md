@@ -2,7 +2,7 @@
 
 # unity-metadata-builder
 
-Builds Salesforce metadata in the **ironSource UAT sandbox** through the "Beta - Salesforce Grow Admin - UAT" connector: fields, objects, validation rules, global picklists and Flows. Permissions and page layouts are recommend-only: the analyst applies them in Setup and the skill verifies. Promotion to production stays in **Gearset**.
+Builds Salesforce metadata in the **ironSource UAT sandbox** through the "Beta - Salesforce Grow Admin - UAT" connector: fields, objects, validation rules, global picklists and Flows. Permissions, page layouts, email templates and email alerts are recommend-only: the analyst applies them in Setup and the skill verifies. Without the connector it stops: no CLI fallback. Promotion to production stays in **Gearset**.
 
 ## How it works
 
@@ -18,7 +18,8 @@ Builds Salesforce metadata in the **ironSource UAT sandbox** through the "Beta -
 
 - Metadata writes only on UAT, after an Organization query through the same connector.
 - No Apex, no Process Builder or workflow rules, no Active flows in a payload.
-- No permission, profile or page-layout writes: recommend only.
+- No permission, profile, page-layout, email template or email alert writes: recommend only.
+- No `sf data` record writes while this skill is running: test on an approved test record.
 - Every flow DML element has a fault path to `Subflow_Log_Error`.
 - No `sf` deploys and no git branch/commit/push in the Salesforce org repo: Gearset only.
 - Record writes outside UAT are blocked while this skill is running.

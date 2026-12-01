@@ -7,7 +7,7 @@ Tags: **[FS]** Flow Standards doc (V2 wins over v1.0) · **[RN]** release-notes 
 - No hardcoded record IDs anywhere: DeveloperName lookup, Custom Metadata, Custom Settings or Custom Labels ⛔ [FS]
 - Prefer standard and existing components (reuse recon) [P]
 - Access through permission sets, never profiles ⛔ [P][RN]
-- Permissions and page layouts are **recommend-only**: Claude writes the recommendation, the analyst applies it in Setup ⛔ [P]
+- Permissions, page layouts, email templates and email alerts are **recommend-only**: Claude writes the recommendation, the analyst applies it in Setup ⛔ [P]
 
 ## Custom field
 - API name `Snake_Case_Words__c`; prefixes only for integrations (`WD_`, `NS_`); label = API name with spaces ⚠ [ORG 55%][P]
@@ -49,6 +49,10 @@ Tags: **[FS]** Flow Standards doc (V2 wins over v1.0) · **[RN]** release-notes 
 - Label `[Object] - [Trigger Type] - [Brief Description]` ⚠; API name `[Object]_[TriggerType]_[Process]` [FS]
 - One flow per object and trigger context; order with the Trigger Explorer; before-save for field updates on the same record, after-save for actions and related records [FS V2]
 - Specific entry criteria; "only when updated to meet the condition" [FS V2]
+- Picklist fields in an entry formula need `TEXT()`: `ISBLANK(TEXT({!$Record.Field__c}))`, never `ISBLANK({!$Record.Field__c})` (rejected on save) [SF][ORG Nov 2026]
+- A run-asynchronously path needs an entry condition with **Is Changed** (or "only when updated to meet the condition"); a formula with `ISCHANGED` isn't accepted [SF][ORG Nov 2026]
+- The flow runs as the user who saved the record, including its async path. Anything user-specific (email sender, `{{{Sender.*}}}` merge fields, owner) follows that user: design for the integration user that triggers it in production [SF][ORG Nov 2026]
+- Check the design's labels against the org: a label can sit on a repurposed field with a different API name (e.g. "SMB AI Answer" is `Case.Upload_Failure_Reason__c`) [ORG]
 - No DML or Get Records inside loops: collect, then one DML [FS] (the reviewer checks this)
 - Fault path on every Create/Update/Delete to `Subflow_Log_Error` with `txtErrorMessage={!$Flow.FaultMessage}`, `txtFlowName`, `txtRecordId` ⛔ [FS][ORG]
 - Built as Draft; the analyst activates ⛔ [P]
@@ -56,5 +60,12 @@ Tags: **[FS]** Flow Standards doc (V2 wins over v1.0) · **[RN]** release-notes 
 - Resource prefixes `var_`, `rec_`, `col_`, `for_`, `con_`; elements `Get_`, `Dec_`/`Check_`, `Assign_` [FS V2]
 - Logic repeated more than twice → subflow `Subflow_<Purpose>` [FS V2]
 - Send Email by template name, never template ID [RN]
+- An email alert doesn't log an EmailMessage on the record, so its delivery can't be read back. When the email must be traceable, use the Send Email action with `logEmailOnSend` and `relatedRecordId`; otherwise verify through Email Log Files [SF][ORG Nov 2026]
+
+## Email template and email alert (recommend only)
+- Clone the existing team template when there is one; keep its header, signature and CSAT row [ORG]
+- No `{{{Sender.*}}}` merge fields in automated emails: the sender is whoever triggered the flow. Use a fixed team signature [ORG Nov 2026]
+- Sender is an Org-Wide Email Address that exists in UAT and Production (check both; the design's address may not exist) [ORG]
+- Name the alert `<Object>_<Purpose>_Email_To_<Recipient>`, with a description [P]
 - Reviewer gate: `unity-flow-reviewer` zero-tolerance pass and ≥85/100 to build [P]
 - No Apex: logic too complex for Flow is a developer ticket ⛔ [P]
