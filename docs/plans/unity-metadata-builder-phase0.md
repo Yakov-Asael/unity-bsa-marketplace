@@ -700,3 +700,15 @@ Consequences for the plan:
 ### 11.13 Decision, 18 November 2026
 
 - **Jira gate removed for now** (Jira transition). The ISITBA story key is optional: used when there is one, never blocking. The design (PRD/TDD with acceptance criteria) and the understanding check still gate the build. Switch: `story_required` in `config/policy.json`.
+
+### 11.14 Lessons from the first analyst test, 1 December 2026
+
+The first test (an SMB AI Answer reply flow) ran without the skill: the plugin wasn't installed from the branch and the Beta UAT connector wasn't connected, so the session fell back to the analyst's `sf` CLI login, deployed and activated the flow, edited an existing case to test, and built an email template and alerts. Changes:
+
+- **No connector, no build:** the skill stops and explains how to connect; never a CLI or other-org fallback.
+- **Email templates and email alerts are recommend-only** (`EmailTemplate`, `WorkflowAlert` in `recommend_only_types`, B23).
+- **Test data:** never edit an existing record to test; a dedicated test record after approval, listed in the session summary. The hook blocks `sf data` writes while the skill is running.
+- **Flow standards added:** `TEXT()` for picklists in entry formulas, Is Changed for async paths, the run-as user, repurposed-field labels, email alerts leave no EmailMessage.
+- **QA:** a run as the production integration user, and email delivery checks.
+- **Links:** Flow Builder links use the latest version's ID.
+- Evals 11–13 cover these.

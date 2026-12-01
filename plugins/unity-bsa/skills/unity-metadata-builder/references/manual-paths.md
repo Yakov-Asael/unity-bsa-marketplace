@@ -4,9 +4,9 @@ Say exactly this, then give the steps for that type, filled in with the Build Pl
 
 > The UAT admin connector can't do this step (`<reason>`). Switch to manual: build it in Setup using the steps below, then tell me when you're done and I'll verify it.
 
-For **permissions and page layouts** (recommend-only, never written by Claude) say instead:
+For **permissions, page layouts, email templates and email alerts** (recommend-only, never written by Claude) say instead:
 
-> Permissions and page layouts are yours to apply. Here's what I recommend and the Setup steps. Tell me when you're done and I'll verify it.
+> Permissions, page layouts and emails are yours to apply. Here's what I recommend and the Setup steps. Tell me when you're done and I'll verify it.
 
 After "done", verify with a read-only query and report what matches and what doesn't. Never mark a manual step verified without the read-back.
 
@@ -37,6 +37,18 @@ Verify: `SELECT DeveloperName, Name FROM ListView WHERE SobjectType='<Object>' A
 ## Page layout / assignment (the analyst sets it)
 Setup → Object Manager → `<Object>` → Page Layouts → `<Layout>` → drag the field into `<section>` → Save. Assignment: Page Layouts → Page Layout Assignment → Edit Assignment → select profiles/record types → choose `<Layout>` → Save.
 Verify (Tooling): `SELECT LayoutId FROM ProfileLayout WHERE ProfileId='<Id>' AND TableEnumOrId='<Object>'`
+
+## Email template (recommend only)
+Setup → Classic Email Templates or the Email Templates tab → open `<source template>` → Clone → Name `<Name>`, Folder `<folder>`, Related Entity `<Object>` → paste the body from the plan (merge fields as written, no `{{{Sender.*}}}`) → Save.
+Verify: `SELECT DeveloperName, FolderName, Subject, IsActive FROM EmailTemplate WHERE DeveloperName='<Name>'`
+
+## Email alert (recommend only)
+Setup → Process Automation → Email Alerts → New → Description, Unique Name `<Name>`, Object `<Object>`, Email Template `<Name>`, Recipients (e.g. Email Field: Contact Email), From Email Address `<org-wide address>` → Save.
+Verify (Tooling): `SELECT DeveloperName, EntityDefinitionId FROM WorkflowAlert WHERE DeveloperName='<Name>'`
+Delivery: an alert leaves no EmailMessage on the record. Ask the analyst to check the inbox, or Setup → Email Log Files; also confirm Setup → Deliverability is "All email" in UAT.
+
+## Test data
+Never edit an existing record to test. Propose one test record per scenario with the analyst's email as the customer, create it after the analyst approves, and list it in the session summary. If an existing record was changed anyway, give its old values so the analyst can restore them.
 
 ## Flow
 Setup → Flows → New Flow (or open `<API name>`) → build per the reviewed design → Save (label and API name per the Flow Standards, description with the story ID or design name) → don't activate until the reviewer and the bulk test pass.

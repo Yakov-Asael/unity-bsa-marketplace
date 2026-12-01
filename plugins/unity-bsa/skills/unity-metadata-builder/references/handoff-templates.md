@@ -16,6 +16,7 @@ Components to include in the Gearset comparison (UAT → Production):
 | CustomField | Account.Credit_Check_Status__c | new |
 | PermissionSet | Credit_Check_Edit | changed (applied by the analyst) |
 | Layout | Account-Account Layout | changed (applied by the analyst) |
+| EmailTemplate / WorkflowAlert | <Name> | new (applied by the analyst) |
 
 Flows: deploy as built; activation is a separate step after the bulk test.
 Flow review: <score>/100, zero-tolerance ✅. Production needs 100/100 including the 200-record bulk test.
@@ -25,7 +26,7 @@ Process Map / ERD updated: <yes/no/n.a.>
 
 ## QA (always)
 
-Hand off to `unity-qa-debug` Mode B with: the design and its acceptance criteria, the component list, and these mandatory scenarios: positive, negative, null/blank values, a user without the permission set, the fault path (force an error and confirm a row in `ErrorObject__c`), and the 200-record bulk update.
+Hand off to `unity-qa-debug` Mode B with: the design and its acceptance criteria, the component list, and these mandatory scenarios: positive, negative, null/blank values, a user without the permission set, the fault path (force an error and confirm a row in `ErrorObject__c`), the 200-record bulk update, and a run as the integration user that triggers it in production (the flow runs as whoever saved the record). For emails: confirm delivery in the inbox or Email Log Files, since alerts leave no EmailMessage.
 
 ## Consult the lead (Yakov)
 
@@ -47,7 +48,8 @@ Publish it as an Artifact when the session has the Artifact tool; otherwise give
 ## Session summary: <ISITBA-n or design name> <title>, <date>
 **Built and verified in UAT:** <component, read-back result>
 **Recommended, waiting for you in Setup:** <R1 field access …, R2 layout …> (verified: yes / not yet)
-**Manual steps:** <list views, anything the connector couldn't do>
+**Manual steps:** <list views, emails, anything the connector couldn't do>
+**Test records created or changed:** <record, what changed, how to restore> (none: say none)
 **Not done and why:** <blocked, deferred, out of scope>
 **Hand-offs:** QA <sent / pending>, Gearset <ready / pending>
 **Next steps:** 1) … 2) …

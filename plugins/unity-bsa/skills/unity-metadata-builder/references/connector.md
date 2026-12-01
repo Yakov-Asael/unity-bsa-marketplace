@@ -4,6 +4,8 @@ Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). M
 
 ## Before the first write in a session
 
+0. If this connector isn't connected, stop: tell the analyst to connect it (claude.ai → Settings → Connectors) and start a new session. Never fall back to the `sf` CLI or another org.
+
 1. `dispatch_readonly GET /services/data/v66.0/query` with `q=SELECT Id, Name, IsSandbox FROM Organization`. It must return `00DQI00000J4hjN2AR`, `IsSandbox=true`. The hook records it and blocks writes until it has.
 2. For flows: read the REST version once with `GET /services/data/` and use the latest version in flowbuilder paths.
 
@@ -28,7 +30,9 @@ Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). M
 | Permission set (new or existing), field and object access, assignments | **none: recommend only** | `SELECT Field, PermissionsRead, PermissionsEdit FROM FieldPermissions WHERE Parent.Name=…` after the analyst says done | — | Claude never writes permissions. Put the recommendation in the Build Plan and give the Setup steps from `references/manual-paths.md`. The hook blocks `PermissionSet`, `FieldPermissions`, `ObjectPermissions`, `PermissionSetAssignment` and related writes (B23) |
 | Flow | `POST /services/data/vXX.0/flowbuilder/flow/actions/save` `{flow:{fullName, metadata:<full flow JSON>}, saveType}` | `GET …/flowbuilder/flow/{flowId}/validation-results`; `GET …/flow/{definitionId}/versions` | **full replace** | `saveType`: `createNewFlow` (new), `saveAsNewVersion` (existing, keeps the active version), `saveDraft` + `currentFlowId` (edit the current draft). Saves land as Draft; `InvalidDraft` = failed even on 201. Dry run first: `POST …/flowbuilder/flow/actions/validate` `{flow:{fullName, metadata}}`. New flows need `processMetadataValues` `CanvasMode=AUTO_LAYOUT_CANVAS` and `locationX/locationY` on elements. Check the API name is free first. **Activation isn't possible through the connector**: the analyst activates in Flow Builder. Recipe: `automation-flow-coordinate` (author) |
 | Page layout and layout assignment | **none: the analyst sets it** | Tooling `SELECT LayoutId FROM ProfileLayout WHERE …`, or the field in the layout via `GET /tooling/sobjects/Layout/{id}` | — | Recommend the layout, section and field behavior in the Build Plan; the analyst places it in Setup. The hook blocks `Layout` and `Profile` writes (B19, B23) |
+| Email template, email alert | **none: recommend only** | `SELECT DeveloperName, FolderName FROM EmailTemplate WHERE …`; Tooling `SELECT DeveloperName FROM WorkflowAlert WHERE …` | — | Give the template text and alert settings in the Build Plan; the analyst builds them in Setup. The hook blocks `EmailTemplate` and `WorkflowAlert` writes (B23) |
 | List view | none | — | — | **Manual path.** No connector recipe writes list views |
+| Test records | connector record tools, UAT only, after the analyst approves | query the record | — | Never edit an existing record to test; the hook blocks `sf data` writes while building. List every test record in the session summary |
 
 ## The Unity rules win
 
