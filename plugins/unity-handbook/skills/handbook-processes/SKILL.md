@@ -4,11 +4,11 @@ description: >
   Answers questions about the thirteen Salesforce processes documented in Unity Business Systems' BSA Process Handbook:
   Dispute, Handover (HO), Connect 360 (C360), Game Design & Revenue Consultancy (GDRC), Credit Check, Customer Community
   (support-ads.unity.com), Knowledge, CSAT, Deals (Deal Desk, incentives, tiers), Pipeline Summary (CRMA), GPS (Opportunity Split),
-  Bills/Invoice Sync (Invoice__c, Bill__c, Workday sync), Commission (quarterly commission models, lines, scoring, cut-off, Everstage). Use when someone asks how one of these works, why it broke,
+  Bills/Invoice Sync (Invoice__c, Bill__c, Workday sync), Commission (quarterly commission models, lines, scoring, cut-off). Use when someone asks how one of these works, why it broke,
   who approves what, or who owns it now — and to diagnose and answer support tickets about them, routing a reported
   symptom to the process that owns it. Answers strictly from the handbook and names the owner to ask when it does not
   cover the question. Trigger on: handbook, process handbook, approver matrix, dispute, credit note, C360, GDRC, portal,
-  automated credit request, credit limit increase, knowledge article, deal desk, incentive, invoice, bill, Workday sync, commission, commission model, model line, commission line, kicker, run rate, cut-off, critical objectives, MBO, Everstage, payout, commission score, Group Line, Commission Adjustments, SOX evidence, who approves, who owns this,
+  automated credit request, credit limit increase, knowledge article, deal desk, incentive, invoice, bill, Workday sync, commission, commission model, model line, commission line, kicker, run rate, cut-off, critical objectives, MBO, payout, commission score, Group Line, Commission Adjustments, SOX evidence, who approves, who owns this,
   who took over, ticket, support ticket, escalation, user reported, is broken, not working, cannot submit, button missing,
   stuck in approval, error message, why did this happen, how do I answer this — and in Hebrew: דיספיוט, מי מאשר,
   מטריצת מאשרים, עמלות, קומישן, מודל עמלות, קיק-אוף, חשבונית, ביל, האנדאובר, מאמר, פורטל, דיל, פייפליין, איך עובד, למה זה נתקע, מי אחראי על זה עכשיו,
@@ -84,7 +84,7 @@ Three hard rules in ticket mode, because a ticket reply is read as a commitment:
 | Pipeline Summary, the CRMA dashboard, the four tables, who sees which rows, `Sales_CRMA_Admin__c`, the dataflow and recipe, why an opportunity does or does not appear | `pipeline-summary.md` | Noam Abutbul |
 | GPS, Global Programmatic Solutions, Direct vs Indirect, the Parent → AoR → Brand → Opportunity hierarchy, lead-list intake, lead-to-account matching, Opportunity Split | `gps.md` | Yakov Asael |
 | Invoices and bills, `Invoice__c` / `Bill__c`, Invoice Management and Bill Management screens, button visibility, record scope, Workday sync failures, wrong amounts, wrong subsidiary or address, stuck approvals, mass processes | `bills-invoice-sync.md` | Yakov Asael |
-| Commission, quarterly commission, commission models and model lines, Commission and Commission Line records, scoring (Actual / Target x Weight), caps, kicker, run rate, the cut-off date, Custom and MBO manual lines, Commission Adjustments, Group Lines, the CM_* batches and schedules, the Everstage decision | `commission.md` | Business Systems (named owner not yet confirmed: do not name anyone) |
+| Commission, quarterly commission, commission models and model lines, Commission and Commission Line records, scoring (Actual / Target x Weight), caps, kicker, run rate, the cut-off date, Custom and MBO manual lines, Commission Adjustments, Group Lines, the CM_* batches and schedules | `commission.md` | FP&A (built and maintained by Business Systems) |
 
 ## Routing notes
 
