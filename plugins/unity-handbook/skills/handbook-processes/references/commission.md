@@ -8,6 +8,8 @@
 
 **Read this first.** Commission is a calculation engine, not a workflow. Standard lines read Salesforce data (Invoices or Monthly Revenue) through filters. Custom and MBO lines read nothing: Business Systems types a number onto the line. Two scheduled jobs recalculate every Pending commission twice a day. When a number looks wrong, the question is almost always one of: which filter picked the data, is the commission still Pending, or is the line manual.
 
+**Direction.** Commission is moving to Everstage. For now Salesforce stays the data source and the infrastructure: the objects, batches and schedules below keep running and feeding the calculation. Treat everything in this file as the current Salesforce behaviour, and expect the calculation itself to move out of Salesforce over time.
+
 # 1. What this process does
 
 Each quarter, every user assigned to a Commission Model gets one `Commission__c` record with one `Commission_Line__c` per Model Line. Each line scores Actual / Target x Weight, capped. The line scores sum to the commission score, then the model cap and the kicker apply. The actual freezes at the cut-off date (the 22nd of the month after quarter end). Status moves Pending, then Pending Final Approval, then Approved For Payment. Only Pending commissions are recalculated.
