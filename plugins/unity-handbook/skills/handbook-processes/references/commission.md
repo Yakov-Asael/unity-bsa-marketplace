@@ -2,11 +2,13 @@
 
 > Source: Business Systems analysis handoff (prepared 2026-11-16 by Yakov Asael), re-verified on 2026-11-17 against the SFDC-IS `origin/Production` branch (fetched 2026-11-17, commit 9e74c3946) and the live Grow production org. Unlike the other files in this folder, this one is not a verbatim handbook tab. Where the handoff and Production disagree, the `> **Verified 2026-11-17:**` note wins.
 
-**Process:** Commission, the quarterly sales commission calculation for Grow users · **Built on:** `Commission_Model__c`, `Commission_Model_Line__c`, `Commission_Model_With_Users__c`, `Commission__c`, `Commission_Line__c`, `Group__c`, `Group_Line__c`, `Target__c`, `Commission_Adjustments__c`, the `CM_*` Apex classes and scheduled jobs · **Built and run by:** Business Systems · **Business owner / technical owner:** not confirmed. Do not name anyone. Route the person to Business Systems and say the named owner is still to be filled in.
+**Process:** Commission, the quarterly sales commission calculation for Grow users · **Built on:** `Commission_Model__c`, `Commission_Model_Line__c`, `Commission_Model_With_Users__c`, `Commission__c`, `Commission_Line__c`, `Group__c`, `Group_Line__c`, `Target__c`, `Commission_Adjustments__c`, the `CM_*` Apex classes and scheduled jobs · **Built by:** Business Systems · **Owner:** FP&A
 
 **Verified against the org:** 2026-11-17. Counts marked "handoff" were taken on 2026-11-15 and not re-run.
 
 **Read this first.** Commission is a calculation engine, not a workflow. Standard lines read Salesforce data (Invoices or Monthly Revenue) through filters. Custom and MBO lines read nothing: Business Systems types a number onto the line. Two scheduled jobs recalculate every Pending commission twice a day. When a number looks wrong, the question is almost always one of: which filter picked the data, is the commission still Pending, or is the line manual.
+
+**Direction.** Commission is moving to Everstage. For now Salesforce stays the data source and the infrastructure: the objects, batches and schedules below keep running and feeding the calculation. Treat everything in this file as the current Salesforce behaviour, and expect the calculation itself to move out of Salesforce over time.
 
 # 1. What this process does
 
@@ -142,7 +144,7 @@ There is no single composite key in code. A line resolves to data through its fi
 - Critical Objectives lines use a baseline: (actual minus last quarter's manual score) / (target minus last quarter's manual score) x weight. Field: `Last_Quarter_Commission_Score_Manual`.
 - MBO lines follow the same manual pattern.
 - **[UNVERIFIED]** The entry path (commission pages or mass update, via `Ctrl_UserCommission` and `Ctrl_TLCommission`) is described from the code and was not observed live.
-- Any integration, including Everstage, needs an input mechanism for these lines: no source table sits behind them.
+- No source table sits behind these lines, so any system that consumes commission results needs its own input route for them.
 
 # 8. Key Commission Line fields
 
@@ -156,24 +158,7 @@ There is no single composite key in code. A line resolves to data through its fi
 | Last Quarter Commission Score Manual | Baseline for Critical Objectives |
 | Score, Final Score, RR Score | Formula results |
 
-# 9. Everstage decision (neutral, no recommendation)
-
-Business Systems is deciding by 1 February 2027 between Option A (Everstage connects directly to Monthly Revenue and Invoices and rebuilds the rules) and Option B (Everstage consumes the final score from the Salesforce Commission and Commission Line results).
-
-| Criterion | Option A: direct connection | Option B: consume final score |
-|---|---|---|
-| Everstage builds | Rules, filters, scoring | Intake and payout rules |
-| Data it reads | Invoices, revenue, targets, adjustments | Commission and Commission Line results |
-| Custom and MBO input | Needs an input route | Stays in Salesforce |
-| Who changes the rules | Everstage | Business Systems |
-| Freshness | Set by Everstage sync | Twice daily |
-| Reconciliation | Against Salesforce output | Against the source results |
-
-Option A rebuilds: setup for 66 models, filters, role matching and group populations, scoring, caps, kicker, run rate, cut-off freeze, approval statuses. Option B exposes: score, cap, kicker, status, line amounts, target, score, frozen cut-off amounts.
-
-Decisions still pending: option choice; live quarter-to-date versus cut-off snapshots; which statuses to mirror; how Custom and MBO numbers reach Everstage; the reconciliation set (a closed quarter, Q3 2026 is available); who owns rule changes after go-live.
-
-# 10. Troubleshooting (candidate clusters, not yet from real cases)
+# 9. Troubleshooting (candidate clusters, not yet from real cases)
 
 These are expected symptoms, derived from the mechanics above. No closed case has been graded for them yet, so treat each as a hypothesis to check, not a documented fix.
 
@@ -186,20 +171,19 @@ These are expected symptoms, derived from the mechanics above. No closed case ha
 | Adjustment detail missing on a line | `Adjustments_Json__c` over 130,000 characters is nulled; look for the error log entry |
 | Actual stopped moving | The cut-off date has passed and the amount is frozen |
 
-# 11. Open items (before this file is fully handbook-grade)
+# 10. Open items (before this file is fully handbook-grade)
 
-1. Name the process owner (business and technical).
-2. Confirm the manual-entry path for Custom and MBO lines in the org.
-3. Re-run the counts on a closed quarter (Q3 2026) so the figures are not mid-quarter. Partly done: Q3 status mix and line count are above.
-4. Confirm cut-off behaviour for last-quarter updates (the last-quarter job exists and runs daily; what it does to a frozen amount after the cut-off day is not verified).
-5. Collect real closed Commission cases so `handbook-cases` can grade clusters.
-6. Establish the exact names and purpose of the four `CM_GroupLineUpdate*` scheduled jobs.
-7. Decide whether `CM_AggregateToGroupBatch` is intentionally unscheduled.
+1. Confirm the manual-entry path for Custom and MBO lines in the org.
+2. Re-run the counts on a closed quarter (Q3 2026) so the figures are not mid-quarter. Partly done: Q3 status mix and line count are above.
+3. Confirm cut-off behaviour for last-quarter updates (the last-quarter job exists and runs daily; what it does to a frozen amount after the cut-off day is not verified).
+4. Collect real closed Commission cases so `handbook-cases` can grade clusters.
+5. Establish the exact names and purpose of the four `CM_GroupLineUpdate*` scheduled jobs.
+6. Decide whether `CM_AggregateToGroupBatch` is intentionally unscheduled.
 
-# 12. Who to ask
+# 11. Who to ask
 
-Business Systems built and runs Commission. The named owner is not confirmed. Say so, and route the person to Business Systems.
+FP&A owns Commission. Business Systems built it and maintains the Salesforce side. Route business questions to FP&A and technical questions to Business Systems.
 
-# 13. Related files
+# 12. Related files
 
-Source of the analysis: Miro board "Backend" and the deck "Commission process at Grow (Everstage) - native Slides". Code: the `CM_*` Apex classes and `Ctrl_UserCommission` / `Ctrl_TLCommission` in SFDC-IS. For schedules and what a class does, use `handbook-code-lookup`. For current org values, use `handbook-refresh`.
+Source of the analysis: Miro board "Backend" and the deck "Commission process at Grow - native Slides". Code: the `CM_*` Apex classes and `Ctrl_UserCommission` / `Ctrl_TLCommission` in SFDC-IS. For schedules and what a class does, use `handbook-code-lookup`. For current org values, use `handbook-refresh`.
