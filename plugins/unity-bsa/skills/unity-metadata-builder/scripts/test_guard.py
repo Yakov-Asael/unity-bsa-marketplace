@@ -120,6 +120,15 @@ class GuardTest(unittest.TestCase):
         reason = run("pre", {"tool_name": "Bash", "tool_input": {"command": "sf project deploy start -o grow-uat"}})
         self.assertIn("Gearset", reason)
 
+    def test_sf_record_update_during_skill_is_denied(self):
+        run("post", {"tool_name": "Skill", "tool_input": {"skill": "unity-bsa:unity-metadata-builder"}})
+        command = "sf data update record -o growUAT -s Case -i 500QI00000gpRZ3YAM -v \"SuppliedEmail='a@b.com'\""
+        self.assertIn("test record", run("pre", {"tool_name": "Bash", "tool_input": {"command": command}}))
+
+    def test_sf_record_update_outside_skill_is_allowed(self):
+        command = "sf data update record -o growUAT -s Case -i x -v \"Status='New'\""
+        self.assertIsNone(run("pre", {"tool_name": "Bash", "tool_input": {"command": command}}))
+
     def test_sf_query_is_allowed(self):
         self.assertIsNone(run("pre", {"tool_name": "Bash", "tool_input": {"command": "sf data query -q 'SELECT Id FROM Account'"}}))
 
