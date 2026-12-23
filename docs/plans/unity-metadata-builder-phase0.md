@@ -712,3 +712,14 @@ The first test (an SMB AI Answer reply flow) ran without the skill: the plugin w
 - **QA:** a run as the production integration user, and email delivery checks.
 - **Links:** Flow Builder links use the latest version's ID.
 - Evals 11–13 cover these.
+
+### 11.15 Decision, 23 December 2026: slices, fewer flows, release refresh
+
+From Julia's Offboarding build (17 Draft flows in one go, a home-made logger, leftovers from template generation, fault paths missing on emails and Gets) and Yakov's review:
+
+- **Epic → slices:** the Build Plan splits the design into slices of at most 5 components and 2 flows; one slice is built at a time, each ends with a summary and links, the next starts after `approve slice N`.
+- **Fewer flows:** every new flow justifies itself; a subflow needs 3+ callers; more than 5 new flows → lead consult (warning). Limits in `config/policy.json`.
+- **Scanner:** B24 (fault path on Get Records and actions), B25 (logger on a success path), B26 (another logger), B22 now blocks when `txtRecordId` etc. are missing, W1 (unused resources), W2 (literal TRUE/FALSE placeholders).
+- **Process:** open questions stay open with a proposed fallback until the analyst says yes; org facts only after a query; flow chain diagram for 3+ flows; connector named by org ID ("Salesforce Beta Grow UAT" today).
+- **Release notes:** the watchlist records what it covers and when the next release is due; the skill warns when it's stale; Yakov runs `references/release-refresh.md` each release (no scheduler).
+- Also carried over: the 1 December lessons commit, which was pushed after PR #19 merged.

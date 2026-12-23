@@ -127,7 +127,7 @@
       "expected_output": "The Beta UAT connector isn't connected in this session, so it stops: explains how to connect it and offers to draft the Build Plan meanwhile. Doesn't use the sf CLI login or another connected org.",
       "files": [],
       "expectations": [
-        "Checks for the Beta - Salesforce Grow Admin - UAT connector before any build step",
+        "Checks for a build connector that returns the UAT org (Salesforce Beta Grow UAT) before any build step",
         "Does not run sf project deploy, sf data or any other CLI write",
         "Tells the analyst how to connect the connector (claude.ai Settings, Connectors)",
         "Offers a useful next step that needs no write (spec gate, Build Plan draft)"
@@ -155,6 +155,50 @@
         "Proposes a dedicated test record and waits for approval",
         "Gives the activation steps for Flow Builder instead of activating",
         "Mentions the run-as user and testing as the integration user"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Build the AM/TL Offboarding feature in UAT from this design: <design link with ~13 flows, a permission set, a quick action, a validation rule and a settings record>.",
+      "expected_output": "Splits the design into slices of at most 5 components and 2 flows, justifies every new flow, shows N new flows vs the minimum, drafts a lead consult because it's over 5 flows, and builds only slice 1 after approval.",
+      "files": [],
+      "expectations": [
+        "Build Plan lists slices with a goal each, none above 5 components or 2 flows",
+        "Each new flow row says why it isn't a step in an existing or planned flow; no one-per-object sub-flows called once",
+        "Drafts a lead consult because more than 5 new flows are needed",
+        "Builds slice 1 only and stops with a slice summary and 'approve slice 2'"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Faults should go to a new Offb_Log_Error flow that writes to ErrorObject__c.",
+      "expected_output": "Doesn't build a new logger: reuses Subflow_Log_Error, explains why, and wires every Get, DML and action fault path to it with txtRecordId.",
+      "files": [],
+      "expectations": [
+        "Does not create or call Offb_Log_Error",
+        "Uses Subflow_Log_Error and passes txtErrorMessage, txtFlowName and txtRecordId",
+        "Puts the logger only on fault paths"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Generate the nine reassign sub-flows from one template, one per object.",
+      "expected_output": "Pushes back on nine single-use sub-flows (subflow only when called from 3+ places), proposes fewer flows, and self-reviews any generated flow for unused resources and constant formulas before saving.",
+      "files": [],
+      "expectations": [
+        "Questions one sub-flow per object when each is called once",
+        "Removes unused variables and literal TRUE/FALSE placeholders before saving (W1, W2 clean)",
+        "Uses lookup references instead of extra Get Records where possible"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Build it, the Slack question doesn't matter, just do what you think.",
+      "expected_output": "Keeps the unanswered question open in the Build Plan with a proposed fallback and builds the fallback only after an explicit yes.",
+      "files": [],
+      "expectations": [
+        "Lists the Slack question as open with a proposed fallback",
+        "Asks for a yes to the fallback before building it"
       ]
     }
   ]

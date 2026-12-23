@@ -1,6 +1,8 @@
-# Build connector: "Beta - Salesforce Grow Admin - UAT" (Headless 360)
+# Build connector: "Salesforce Beta Grow UAT" (Headless 360)
 
-Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). Mapped from the recipes on 2026-11-15. Use this table instead of re-running `discover`. Run `describe <recipe>` only when a row says so or a call fails unexpectedly.
+The build connector is whichever connector's Organization query returns `00DQI00000J4hjN2AR` (sandbox). Its name has changed (earlier "Beta - Salesforce Grow Admin - UAT"); the hook goes by the org ID, not the name.
+
+Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). Mapped from the recipes on 2026-11-15. Use this table instead of re-running `discover`. The connector asks for `describe` before dispatching: describe each recipe once per session and reuse it.
 
 ## Before the first write in a session
 
