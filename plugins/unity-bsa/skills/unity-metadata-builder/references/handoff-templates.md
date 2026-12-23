@@ -16,6 +16,7 @@ Components to include in the Gearset comparison (UAT → Production):
 | CustomField | Account.Credit_Check_Status__c | new |
 | PermissionSet | Credit_Check_Edit | changed (applied by the analyst) |
 | Layout | Account-Account Layout | changed (applied by the analyst) |
+| EmailTemplate / WorkflowAlert | <Name> | new (applied by the analyst) |
 
 Flows: deploy as built; activation is a separate step after the bulk test.
 Flow review: <score>/100, zero-tolerance ✅. Production needs 100/100 including the 200-record bulk test.
@@ -23,9 +24,31 @@ Test evidence: <link to QA tracker rows>
 Process Map / ERD updated: <yes/no/n.a.>
 ```
 
+## Slice summary (after every slice)
+
+```markdown
+**Slice <n>/<total> built: <goal>**
+| Component | Link | Read-back |
+|---|---|---|
+| <API name> | <Flow Builder or Setup link, latest version> | ✅ matches the plan |
+**Check it in UAT:** <2-3 concrete things to open and look at>
+**Next:** slice <n+1>, <goal>. Reply **approve slice <n+1>** when you've checked this one.
+```
+
+## Flow chain (features with 3+ flows)
+
+A Mermaid diagram (or an Artifact when available) of which flow starts or calls which: solid arrows for subflow calls, dashed for "starts when a record is saved". Under it, one line per flow on what it does, then the activation order: called flows first, callers last, because Salesforce won't activate a flow whose subflow is inactive.
+
+```mermaid
+flowchart LR
+  A[User_Deactivation_Offboarding] --> B[Offb_Create_Request]
+  B --> C[Offb_Send_Alert]
+  D[Reassign screen flow] -. Status = Processing .-> E[Request_Processor]
+```
+
 ## QA (always)
 
-Hand off to `unity-qa-debug` Mode B with: the design and its acceptance criteria, the component list, and these mandatory scenarios: positive, negative, null/blank values, a user without the permission set, the fault path (force an error and confirm a row in `ErrorObject__c`), and the 200-record bulk update.
+Hand off to `unity-qa-debug` Mode B with: the design and its acceptance criteria, the component list, and these mandatory scenarios: positive, negative, null/blank values, a user without the permission set, the fault path (force an error and confirm a row in `ErrorObject__c`), the 200-record bulk update, and a run as the integration user that triggers it in production (the flow runs as whoever saved the record). For emails: confirm delivery in the inbox or Email Log Files, since alerts leave no EmailMessage.
 
 ## Consult the lead (Yakov)
 
@@ -47,7 +70,8 @@ Publish it as an Artifact when the session has the Artifact tool; otherwise give
 ## Session summary: <ISITBA-n or design name> <title>, <date>
 **Built and verified in UAT:** <component, read-back result>
 **Recommended, waiting for you in Setup:** <R1 field access …, R2 layout …> (verified: yes / not yet)
-**Manual steps:** <list views, anything the connector couldn't do>
+**Manual steps:** <list views, emails, anything the connector couldn't do>
+**Test records created or changed:** <record, what changed, how to restore> (none: say none)
 **Not done and why:** <blocked, deferred, out of scope>
 **Hand-offs:** QA <sent / pending>, Gearset <ready / pending>
 **Next steps:** 1) … 2) …

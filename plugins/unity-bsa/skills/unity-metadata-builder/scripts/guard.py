@@ -21,6 +21,7 @@ PROTECTED_DIRS = (os.path.join("skills", "unity-metadata-builder", "config"),
                   os.path.join("skills", "unity-metadata-builder", "scripts"),
                   "hooks")
 SF_DEPLOY = re.compile(r"\b(?:sf|sfdx)\s+(?:project\s+(?:deploy|delete)|deploy\b|org\s+delete|force:(?:source|mdapi):deploy)")
+SF_DATA_WRITE = re.compile(r"\b(?:sf|sfdx)\s+(?:data\s+(?:create|update|delete|upsert|import)|force:data:(?:record|bulk|tree):(?:create|update|delete|upsert|import))")
 GIT_WRITE = re.compile(r"\bgit\b(?:\s+-C\s+(\S+))?\s+(?:checkout\s+-b|switch\s+-c|branch\s+(?!-)\S|commit|push)\b")
 
 GEARSET = "Branches and deploys to the org go through Gearset, not Claude. Build in UAT, then promote with Gearset."
@@ -51,9 +52,12 @@ def is_sfdc_repo(path, policy):
     return any(marker in remotes for marker in policy["sfdc_repo_markers"])
 
 
-def check_bash(command, cwd, policy):
+def check_bash(command, cwd, state, policy):
     if SF_DEPLOY.search(command):
         return f"Blocked: sf CLI deploy/delete. {GEARSET}"
+    if SF_DATA_WRITE.search(command) and state["skill_active"]:
+        return ("Blocked: record changes through the sf CLI while building. Test on a dedicated test record "
+                "the analyst approved, through the connector, and list every record change in the session summary.")
     match = GIT_WRITE.search(command)
     if not match:
         return None
@@ -145,7 +149,8 @@ def pre(event, policy):
     tool_name = event.get("tool_name", "")
     tool_input = event.get("tool_input") or {}
     if tool_name == "Bash":
-        reason = check_bash(tool_input.get("command", ""), event.get("cwd"), policy)
+        state = load_state(event.get("session_id"))
+        reason = check_bash(tool_input.get("command", ""), event.get("cwd"), state, policy)
     elif tool_name in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         reason = check_edit(tool_input.get("file_path") or tool_input.get("notebook_path"))
     else:

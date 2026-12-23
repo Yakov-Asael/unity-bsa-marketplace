@@ -57,9 +57,49 @@ class FlowScanTest(unittest.TestCase):
         xml = GOOD_FLOW.replace("<targetReference>Log_Error</targetReference>", "<targetReference>Send_Email</targetReference>")
         self.assertIn("B22", rules(scan(xml, POLICY), BLOCK))
 
-    def test_error_call_missing_inputs_warns(self):
+    def test_error_call_missing_record_id_blocks(self):
         xml = GOOD_FLOW.replace("<inputAssignments><name>txtRecordId</name></inputAssignments>", "")
-        self.assertEqual(rules(scan(xml, POLICY), WARN), ["B22"])
+        self.assertEqual(rules(scan(xml, POLICY), BLOCK), ["B22"])
+
+    def test_get_records_without_fault_path_blocks(self):
+        xml = GOOD_FLOW.replace("<subflows>", "<recordLookups><name>Get_Leaver</name></recordLookups>\n    <subflows>")
+        self.assertEqual(rules(scan(xml, POLICY), BLOCK), ["B24"])
+
+    def test_send_email_without_fault_path_blocks(self):
+        xml = GOOD_FLOW.replace("<subflows>", "<actionCalls><name>Send_Email</name><actionType>emailSimple</actionType></actionCalls>\n    <subflows>")
+        self.assertEqual(rules(scan(xml, POLICY), BLOCK), ["B24"])
+
+    def test_home_made_logger_call_blocks(self):
+        xml = GOOD_FLOW.replace("</Flow>", "<subflows><name>Log2</name><flowName>Offb_Log_Error</flowName></subflows>\n</Flow>")
+        self.assertIn("B26", rules(scan(xml, POLICY), BLOCK))
+
+    def test_building_a_new_logger_blocks(self):
+        xml = GOOD_FLOW.replace("<label>", "<fullName>Offb_Log_Error</fullName>\n    <label>")
+        self.assertIn("B26", rules(scan(xml, POLICY), BLOCK))
+
+    def test_logger_on_success_path_blocks(self):
+        xml = GOOD_FLOW.replace("<recordUpdates>", "<start><connector><targetReference>Update_Account</targetReference></connector></start>\n    <recordUpdates>")
+        xml = xml.replace("<name>Update_Account</name>", "<name>Update_Account</name><connector><targetReference>Log_Error</targetReference></connector>")
+        self.assertEqual(rules(scan(xml, POLICY), BLOCK), ["B25"])
+
+    def test_logger_after_fault_assignment_passes(self):
+        xml = GOOD_FLOW.replace("<recordUpdates>", "<start><connector><targetReference>Update_Account</targetReference></connector></start>\n    <recordUpdates>")
+        xml = xml.replace("<targetReference>Log_Error</targetReference></faultConnector>", "<targetReference>Set_Error</targetReference></faultConnector>")
+        xml = xml.replace("<subflows>", "<assignments><name>Set_Error</name><connector><targetReference>Log_Error</targetReference></connector></assignments>\n    <subflows>")
+        self.assertNotIn("B25", rules(scan(xml, POLICY)))
+
+    def test_unused_variable_warns(self):
+        xml = GOOD_FLOW.replace("<subflows>", "<variables><name>mgrId</name><dataType>String</dataType></variables>\n    <subflows>")
+        self.assertEqual(rules(scan(xml, POLICY), WARN), ["W1"])
+
+    def test_output_variable_is_not_unused(self):
+        xml = GOOD_FLOW.replace("<subflows>", "<variables><name>errorText</name><isOutput>true</isOutput></variables>\n    <subflows>")
+        self.assertEqual(scan(xml, POLICY), [])
+
+    def test_constant_formula_arguments_warn(self):
+        formula = "<formulas><name>f_Process</name><expression>AND(TRUE, NOT(FALSE), {!x})</expression></formulas>"
+        xml = GOOD_FLOW.replace("<subflows>", formula + "\n    <subflows>").replace("txtErrorMessage</name>", "txtErrorMessage</name><value>{!f_Process}</value>")
+        self.assertEqual(rules(scan(xml, POLICY), WARN), ["W2"])
 
     def test_missing_description_blocks(self):
         xml = GOOD_FLOW.replace("<description>Sets the credit status when the credit limit changes.</description>", "")
@@ -143,6 +183,16 @@ class ForbiddenTypeTest(unittest.TestCase):
     def test_new_permission_set_is_recommend_only(self):
         body = {"type": "PermissionSet", "fullName": "Credit_Check_Edit",
                 "xmlRep": "<PermissionSet><label>Credit Check Edit</label></PermissionSet>"}
+        self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
+
+    def test_email_template_is_recommend_only(self):
+        body = {"type": "EmailTemplate", "fullName": "Publisher_Support/SMB_AI_Answer",
+                "xmlRep": "<EmailTemplate><name>SMB AI Answer</name></EmailTemplate>"}
+        self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
+
+    def test_email_alert_is_recommend_only_not_workflow_rule(self):
+        body = {"type": "WorkflowAlert", "fullName": "Case.SMB_AI_Answer_Email_To_Contact",
+                "xmlRep": "<WorkflowAlert><template>Publisher_Support/SMB_AI_Answer</template></WorkflowAlert>"}
         self.assertEqual(rules(scan(body, POLICY), BLOCK), ["B23"])
 
     def test_field_permissions_row_is_recommend_only(self):

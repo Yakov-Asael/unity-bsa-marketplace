@@ -23,6 +23,9 @@
     "Invoice__c",
     "Bill__c"
   ],
+  "flow_budget": 5,
+  "slice_max_components": 5,
+  "slice_max_flows": 2,
   "error_subflow": {
     "name": "Subflow_Log_Error",
     "object": "ErrorObject__c",
@@ -38,6 +41,8 @@
     "WorkflowRule"
   ],
   "recommend_only_types": [
+    "EmailTemplate",
+    "WorkflowAlert",
     "PermissionSet",
     "PermissionSetGroup",
     "MutingPermissionSet",

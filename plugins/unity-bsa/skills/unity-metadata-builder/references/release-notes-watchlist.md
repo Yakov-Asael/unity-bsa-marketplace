@@ -1,6 +1,10 @@
-# Release-notes watchlist (Summer '26 + Winter '27, Grow deck, Oct 2026)
+# Release-notes watchlist
 
-Only the items that change how metadata is built. Re-check this list each release.
+**Covers:** Summer '26, Winter '27 (Grow release deck, Oct 2026)
+**Next release due:** Spring '27, 2027-02-15 (Salesforce ships Spring ~Feb, Summer ~Jun, Winter ~Oct)
+**Refreshed by:** Yakov, each release, with `references/release-refresh.md`
+
+Only the items that change how metadata is built. During self-review, check every item that applies to the payload (for example "unused resources: none"), not just read it.
 
 ## Flow
 - **Send Email by template name** (action 3.0.1+): use it, so sandbox → production deploys don't break on template IDs. Never reference a template ID.

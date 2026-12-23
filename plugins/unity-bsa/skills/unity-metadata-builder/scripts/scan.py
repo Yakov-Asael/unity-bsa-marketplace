@@ -16,6 +16,10 @@ BLOCK = "BLOCK"
 WARN = "WARN"
 
 DML_ELEMENTS = ("recordcreates", "recordupdates", "recorddeletes")
+FAULTABLE_ELEMENTS = ("recordlookups", "actioncalls")
+RESOURCE_KINDS = ("variables", "formulas", "constants", "texttemplates")
+LOGGER_NAME = re.compile(r"log_?error|error_?log", re.IGNORECASE)
+LITERAL_BOOLEAN_ARG = re.compile(r"[(,]\s*(?:TRUE|FALSE)\s*[,)]", re.IGNORECASE)
 SKIP_ID_KEYS = {"id", "attributes", "url", "fullname", "developername"}
 ID_TOKEN = re.compile(r"(?<![A-Za-z0-9])[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?(?![A-Za-z0-9])")
 FLOW_LABEL = re.compile(r"^[^-]+ - [^-]+ - .+$")
@@ -200,9 +204,16 @@ def check_flow(flow, policy):
     if label and not FLOW_LABEL.match(label):
         findings.append(Finding(WARN, "A5", f"{name}: label should follow the Flow Standards pattern '[Object] - [Trigger Type] - [Description]'."))
 
+    full_name = scalar(flow.get("fullname"))
+    if LOGGER_NAME.search(f"{full_name} {label}") and full_name != error_flow:
+        findings.append(Finding(BLOCK, "B26", f"{name}: looks like a new error logger. Reuse {error_flow}; never build another."))
+
     error_calls = {scalar(sub.get("name")): sub for sub in as_list(flow.get("subflows"))
                    if isinstance(sub, dict) and scalar(sub.get("flowname")) == error_flow}
     findings.extend(check_error_calls(name, error_calls.values(), policy))
+    findings.extend(check_other_loggers(name, flow, error_flow))
+    findings.extend(check_logger_on_success_path(name, flow, error_calls))
+    findings.extend(check_leftovers(name, flow))
 
     start = flow.get("start") if isinstance(flow.get("start"), dict) else {}
     if scalar(start.get("triggertype")) == "RecordBeforeSave":
@@ -214,9 +225,85 @@ def check_flow(flow, policy):
                 continue
             findings.extend(check_fault_path(name, kind, element, error_calls, error_flow))
 
-    for action in as_list(flow.get("actioncalls")):
-        if isinstance(action, dict) and not action.get("faultconnector"):
-            findings.append(Finding(WARN, "B22", f"{name}: action '{scalar(action.get('name'))}' has no fault path. Consider routing it to {error_flow}."))
+    for kind in FAULTABLE_ELEMENTS:
+        for element in as_list(flow.get(kind)):
+            if not isinstance(element, dict):
+                continue
+            if not element.get("faultconnector"):
+                findings.append(Finding(BLOCK, "B24", f"{name}: {scalar(element.get('name')) or kind} has no fault path. "
+                                        f"Every Get Records and action (email, Slack) needs one, routed to {error_flow}."))
+    return findings
+
+
+def check_other_loggers(flow_name, flow, error_flow):
+    findings = []
+    for sub in as_list(flow.get("subflows")):
+        target = scalar(sub.get("flowname")) if isinstance(sub, dict) else ""
+        if target != error_flow and LOGGER_NAME.search(target):
+            findings.append(Finding(BLOCK, "B26", f"{flow_name}: calls '{target}'. Log faults with {error_flow} only."))
+    return findings
+
+
+def connector_targets(element):
+    """
+    Collects the elements an element continues to, leaving out its fault path.
+    @param element A flow element (dict)
+    @returns set[str] Target element names
+    """
+    targets = set()
+    stack = [element]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, list):
+            stack.extend(current)
+            continue
+        if not isinstance(current, dict):
+            continue
+        for key, value in current.items():
+            if key == "faultconnector":
+                continue
+            if key.endswith("connector") and isinstance(value, dict) and scalar(value.get("targetreference")):
+                targets.add(scalar(value.get("targetreference")))
+            if isinstance(value, (dict, list)):
+                stack.append(value)
+    return targets
+
+
+def check_logger_on_success_path(flow_name, flow, error_calls):
+    start = flow.get("start")
+    if not error_calls or not isinstance(start, dict):
+        return []
+    elements = {scalar(item.get("name")): item for key, value in flow.items() if key != "start"
+                for item in as_list(value) if isinstance(item, dict) and scalar(item.get("name"))}
+    seen, queue = set(), list(connector_targets(start) | {scalar(flow.get("startelementreference"))} - {""})
+    while queue:
+        current = queue.pop()
+        if current in seen or current not in elements:
+            continue
+        seen.add(current)
+        queue.extend(connector_targets(elements[current]))
+    return [Finding(BLOCK, "B25", f"{flow_name}: {call} is reached on a success path, so it logs when nothing failed. "
+                    "Reach the logger only through fault connectors.") for call in sorted(seen & set(error_calls))]
+
+
+def check_leftovers(flow_name, flow):
+    findings = []
+    for kind in RESOURCE_KINDS:
+        for resource in as_list(flow.get(kind)):
+            if not isinstance(resource, dict):
+                continue
+            resource_name = scalar(resource.get("name"))
+            if not resource_name:
+                continue
+            if "true" not in (scalar(resource.get("isinput")).lower(), scalar(resource.get("isoutput")).lower()):
+                rest = {key: [item for item in as_list(value) if item is not resource] if key == kind else value
+                        for key, value in flow.items()}
+                pattern = rf"(?<![A-Za-z0-9_]){re.escape(resource_name)}(?![A-Za-z0-9_])"
+                if not re.search(pattern, json.dumps(rest)):
+                    findings.append(Finding(WARN, "W1", f"{flow_name}: {resource_name} is never used. Remove it before saving."))
+            if kind == "formulas" and LITERAL_BOOLEAN_ARG.search(scalar(resource.get("expression"))):
+                findings.append(Finding(WARN, "W2", f"{flow_name}: formula {resource_name} has a literal TRUE/FALSE argument "
+                                        "(template leftover?). Simplify it, or remove it if it is constant."))
     return findings
 
 
@@ -238,7 +325,7 @@ def check_error_calls(flow_name, calls, policy):
         assigned = {scalar(item.get("name")) for item in as_list(call.get("inputassignments")) if isinstance(item, dict)}
         missing = sorted(required - assigned)
         if missing:
-            findings.append(Finding(WARN, "B22", f"{flow_name}: error subflow call '{scalar(call.get('name'))}' doesn't pass {', '.join(missing)}. "
+            findings.append(Finding(BLOCK, "B22", f"{flow_name}: error subflow call '{scalar(call.get('name'))}' doesn't pass {', '.join(missing)}. "
                                     "Pass {!$Flow.FaultMessage}, the flow API name and the record ID."))
     return findings
 
