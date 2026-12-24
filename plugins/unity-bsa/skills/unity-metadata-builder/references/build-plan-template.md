@@ -6,7 +6,7 @@ The design is the epic; each slice is a story that can be built and checked on i
 
 ```markdown
 ## Build Plan: <ISITBA-n or design name> <title>
-**Org:** ironSource UAT (00DQI00000J4hjN2AR, sandbox), confirmed <time> by Organization query
+**Org:** ironSource UAT (00DS800000RMC7sMAH, sandbox), confirmed <time> by Organization query
 **Spec:** <PRD/TDD link> · design ✅ build-ready · understanding check ✅
 
 **Slices** (built in this order, one at a time):
