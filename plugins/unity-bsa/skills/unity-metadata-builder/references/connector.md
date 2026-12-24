@@ -38,6 +38,8 @@ Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). M
 | List view | none | — | — | **Manual path.** No connector recipe writes list views |
 | Test records | connector record tools, UAT only, after the analyst approves | query the record | — | Never edit an existing record to test; the hook blocks `sf data` writes while building. List every test record in the session summary |
 
+**Flow save returns 500 `INTERNAL_ERROR`.** When validate passes but `saveAsNewVersion` fails with 500, retry once with `currentFlowId` set to the latest version's ID (from `GET …/flow/{definitionId}/versions`). The scanner allows an ID in `currentFlowId` because it only names the save target; IDs inside the flow metadata still block (B4). If the retry also fails, stop: it's a connector issue. Use the manual path (the analyst edits the flow in Flow Builder from the exact values you give) and report the failed calls to the connector owner.
+
 ## The Unity rules win
 
 The connector's own guidance says to add fault paths only when the user asks. Unity's standard is stricter: every Create/Update/Delete gets a fault path to `Subflow_Log_Error` (not possible on before-save updates, Decisions, Assignments, Screens, Loops or Subflow elements). Never point a fault path at an End or at the element's own success target.

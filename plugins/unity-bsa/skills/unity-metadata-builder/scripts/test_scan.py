@@ -123,6 +123,18 @@ class FlowScanTest(unittest.TestCase):
             "label": "Account - After Update - Credit"}}
         self.assertEqual(rules(scan(json.dumps(payload), POLICY), BLOCK), ["B8"])
 
+    def test_save_target_flow_id_is_not_a_hardcoded_id(self):
+        payload = {"flow": {"fullName": "Account_Credit", "metadata": {
+            "processType": "AutoLaunchedFlow", "status": "Draft", "description": "x",
+            "label": "A - B - C"}}, "saveType": "saveAsNewVersion", "currentFlowId": "301S800001gmARfIAM"}
+        self.assertEqual(rules(scan(payload, POLICY), BLOCK), [])
+
+    def test_id_inside_flow_metadata_still_blocks(self):
+        payload = {"flow": {"fullName": "Account_Credit", "metadata": {
+            "processType": "AutoLaunchedFlow", "status": "Draft", "description": "Queue 00G1a000003AbCdEAF",
+            "label": "A - B - C"}}, "currentFlowId": "301S800001gmARfIAM"}
+        self.assertEqual(rules(scan(payload, POLICY), BLOCK), ["B4"])
+
     def test_record_id_key_is_not_a_hardcoded_id(self):
         payload = {"Id": "3011a000000AbCdEAF", "Metadata": {"processType": "AutoLaunchedFlow", "status": "Draft",
                                                             "description": "x", "label": "A - B - C"}}
