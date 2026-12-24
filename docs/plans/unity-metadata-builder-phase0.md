@@ -723,3 +723,7 @@ From Julia's Offboarding build (17 Draft flows in one go, a home-made logger, le
 - **Process:** open questions stay open with a proposed fallback until the analyst says yes; org facts only after a query; flow chain diagram for 3+ flows; connector named by org ID ("Salesforce Beta Grow UAT" today).
 - **Release notes:** the watchlist records what it covers and when the next release is due; the skill warns when it's stale; Yakov runs `references/release-refresh.md` each release (no scheduler).
 - Also carried over: the 1 December lessons commit, which was pushed after PR #19 merged.
+
+### 11.16 UAT refresh, new org ID (24 Dec 2026)
+
+UAT was refreshed. The build connector's Organization query now returns `00DS800000RMC7sMAH` (ironSource, `IsSandbox = true`, instance SWE60S, host `ironsrc--uat.sandbox.my.salesforce.com`). The hook blocked a write because the allowlist still held `00DQI00000J4hjN2AR`. The allowlist now holds only the new ID (the old org no longer exists). Every refresh needs the same one-line PR to `config/policy.json`.

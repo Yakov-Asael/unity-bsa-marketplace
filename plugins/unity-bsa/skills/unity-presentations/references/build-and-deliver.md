@@ -30,6 +30,9 @@ Compose with the **pptx** skill. Open the exported template as the base, then fi
 - **Sandwich:** dark title + closing slides, light content slides.
 - **Avoid** accent stripes / underlines under titles (AI-slide tells), centered body text, and cramming.
 
+### 3b. Animate (optional layer, on by default for presented decks)
+After the build, apply `animated-build.md` (name shapes `U001`... while building, then run `scripts/animate.py`). This adds a fade transition and a reading-order fade-in. It does not alter anything above. Remind the user to check Present mode once after the Slides import, since animations only survive via the `.pptx`.
+
 ### 4. Deliver — hand over the `.pptx` for one-step Google Slides import
 **Do NOT try to push the deck into Drive via `create_file`.** Uploading a real deck requires inlining the whole binary as base64 (≈200K characters even for a small deck), which is not reliably producible in a tool call. That path only works for text Google Docs (`textContent`), not binary presentations.
 

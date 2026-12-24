@@ -1,6 +1,8 @@
 # Build connector: "Salesforce Beta Grow UAT" (Headless 360)
 
-The build connector is whichever connector's Organization query returns `00DQI00000J4hjN2AR` (sandbox). Its name has changed (earlier "Beta - Salesforce Grow Admin - UAT"); the hook goes by the org ID, not the name.
+The build connector is whichever connector's Organization query returns `00DS800000RMC7sMAH` (sandbox). Its name has changed (earlier "Beta - Salesforce Grow Admin - UAT"); the hook goes by the org ID, not the name.
+
+**After a UAT refresh** the org ID changes (it was `00DQI00000J4hjN2AR` before the December 2026 refresh) and the hook blocks every write with "isn't a build org". Don't work around it: tell the analyst, and the maintainer updates `config/policy.json` through a PR to this repo.
 
 Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). Mapped from the recipes on 2026-11-15. Use this table instead of re-running `discover`. The connector asks for `describe` before dispatching: describe each recipe once per session and reuse it.
 
@@ -8,7 +10,7 @@ Tools: `discover`, `describe`, `dispatch_readonly` (GET), `dispatch` (writes). M
 
 0. If this connector isn't connected, stop: tell the analyst to connect it (claude.ai → Settings → Connectors) and start a new session. Never fall back to the `sf` CLI or another org.
 
-1. `dispatch_readonly GET /services/data/v66.0/query` with `q=SELECT Id, Name, IsSandbox FROM Organization`. It must return `00DQI00000J4hjN2AR`, `IsSandbox=true`. The hook records it and blocks writes until it has.
+1. `dispatch_readonly GET /services/data/v66.0/query` with `q=SELECT Id, Name, IsSandbox FROM Organization`. It must return `00DS800000RMC7sMAH`, `IsSandbox=true`. The hook records it and blocks writes until it has.
 2. For flows: read the REST version once with `GET /services/data/` and use the latest version in flowbuilder paths.
 
 ## Rules for every write
