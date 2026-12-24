@@ -1,7 +1,7 @@
 {
   "build_orgs": [
     {
-      "id": "00DQI00000J4hjN2AR",
+      "id": "00DS800000RMC7sMAH",
       "label": "ironSource UAT",
       "host": "ironsrc--uat.sandbox.my.salesforce.com"
     }

@@ -11,7 +11,7 @@ from contextlib import redirect_stdout
 sys.path.insert(0, os.path.dirname(__file__))
 import guard  # noqa: E402
 
-UAT = "00DQI00000J4hjN2AR"
+UAT = "00DS800000RMC7sMAH"
 PROD = "00Db0000000JqmVEAS"
 BETA = "mcp__e1f02b1b__"
 SESSION = "test-session"
